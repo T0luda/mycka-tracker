@@ -1,597 +1,357 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Myčka - Sklad tablet</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f0fdfa; /* Světlá tyrkysová */
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
-        }
-        
-        /* Moderní skleněný efekt */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-        }
-
-        /* Animace modálů */
-        .modal-enter {
-            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95) translateY(20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .dropdown-enter {
-            animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            transform-origin: top right;
-        }
-
-        @keyframes dropdownFadeIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        
-        ::-webkit-scrollbar {
-            width: 0px;
-            background: transparent;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kuchyň Tracker — 3D Kuchyně</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-BeE9jLNn.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-CZqlNT33.js">
+  <link rel="modulepreload" crossorigin href="./assets/gsap-DdEiTQuA.js">
+  <link rel="modulepreload" crossorigin href="./assets/firebase-C3WJcXVx.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BPZ8e1e9.css">
 </head>
-<body class="text-slate-800 pb-32">
+<body>
+  <!-- Fullscreen 3D Cozy Kitchen Diorama Canvas -->
+  <canvas id="kitchenCanvas"></canvas>
 
-    <!-- 0. Jméno Modal -->
-    <div id="nameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center px-4 transition-opacity duration-300 hidden">
-        <div class="glass-panel rounded-[2rem] p-8 w-full max-w-sm modal-enter">
-            <div class="flex justify-center mb-6">
-                <div class="w-20 h-20 bg-gradient-to-br from-teal-400 to-blue-500 rounded-full flex items-center justify-center text-white shadow-lg shadow-teal-500/30">
-                    <i class="fa-solid fa-user-astronaut text-3xl"></i>
-                </div>
-            </div>
-            <h2 class="text-2xl font-extrabold text-center mb-2">Vítej u myčky!</h2>
-            <p class="text-sm text-center text-slate-500 mb-8">Zadej své jméno, abychom věděli, kdo manipuluje se skladem.</p>
-            <input type="text" id="usernameInput" placeholder="Tvoje jméno..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 mb-6 focus:outline-none focus:ring-4 focus:ring-teal-500/20 focus:border-teal-500 transition-all font-medium text-lg">
-            <button id="saveNameBtn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-4 rounded-2xl transition-transform active:scale-95 shadow-xl shadow-slate-900/20 text-lg">
-                Začít používat
-            </button>
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-xs px-3"></div>
+
+  <!-- Top HUD Header -->
+  <header class="fixed top-0 left-0 right-0 z-30 px-4 pt-3 pb-2 pointer-events-none">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <!-- Brand / Back to Kitchen button -->
+      <button id="brandHomeBtn" class="pointer-events-auto cozy-glass rounded-full pl-2.5 pr-4 py-1.5 flex items-center gap-2.5 active:scale-95 transition-transform">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-base shadow-sm">
+          🏡
+        </span>
+        <div class="text-left leading-tight">
+          <div class="font-display font-bold text-stone-800 text-sm">Kuchyň</div>
+          <div id="headerSubtitle" class="text-[10px] font-bold text-amber-700 uppercase tracking-wide">3D Přehled</div>
         </div>
-    </div>
+      </button>
 
-    <!-- Hlavní obsah -->
-    <div class="max-w-md mx-auto pt-8 px-5 relative">
-        
-        <!-- Notifikace o připojování k Firebase -->
-        <div id="connectionStatus" class="absolute top-0 left-0 right-0 text-center text-xs font-bold bg-amber-100 text-amber-700 py-1 rounded-b-xl shadow-sm z-40 transition-all">
-            Připojování k databázi...
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <!-- Connection Status Pill -->
+        <div id="connectionPill" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-sm transition-all">
+          Připojování…
         </div>
 
-        <header class="flex items-center justify-between mb-10 mt-6">
-            <div class="flex items-center gap-4">
-                <div class="w-14 h-14 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 text-white">
-                    <i class="fa-solid fa-sink text-2xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Myčka</h1>
-                    <p class="text-sm text-teal-600 font-semibold tracking-wide uppercase">Sklad tablet</p>
-                </div>
-            </div>
-            <div class="text-right flex flex-col items-end">
-                <div class="text-[10px] text-slate-400 uppercase tracking-wider font-bold mb-1">Přihlášen(a)</div>
-                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full shadow-sm border border-slate-100">
-                    <i class="fa-solid fa-circle-user text-teal-500"></i>
-                    <span id="displayUsername" class="text-sm font-bold text-slate-700">...</span>
-                </div>
-            </div>
-        </header>
-
-        <section class="mb-12">
-            <div class="flex justify-between items-end mb-5 px-1">
-                <h2 class="text-xl font-bold flex items-center gap-2 text-slate-800">
-                    <i class="fa-solid fa-boxes-stacked text-teal-500"></i>
-                    Sklad
-                </h2>
-                <span class="text-xs font-semibold text-slate-400">Doporučené max: 50 ks</span>
-            </div>
-            
-            <div id="inventoryContainer" class="space-y-4">
-                <div class="text-center py-10 text-slate-400 font-medium">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>
-                    Načítám stav skladu...
-                </div>
-            </div>
-        </section>
-
-        <section>
-            <h2 class="text-xl font-bold flex items-center gap-2 mb-5 px-1 text-slate-800">
-                <i class="fa-solid fa-clock-rotate-left text-blue-500"></i>
-                Historie
-            </h2>
-            <div class="glass-panel rounded-3xl p-5 mb-8">
-                <div id="historyContainer" class="space-y-0 relative before:absolute before:inset-y-2 before:left-[19px] before:w-[2px] before:bg-slate-100 min-h-[100px]">
-                    <div class="text-center py-6 text-slate-400 font-medium z-10 relative">
-                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i><br>
-                        Načítám historii...
-                    </div>
-                </div>
-            </div>
-        </section>
-    </div>
-
-    <!-- Plovoucí hlavní tlačítko dole -->
-    <div class="fixed bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-[#f0fdfa] via-[#f0fdfa] to-transparent pointer-events-none z-10 flex justify-center pb-8">
-        <button id="mainFabBtn" disabled class="pointer-events-auto bg-slate-400 text-white font-bold text-lg py-5 px-8 rounded-full shadow-2xl transform transition-transform active:scale-95 flex items-center justify-center gap-3 w-full max-w-sm">
-            <i class="fa-solid fa-power-off text-teal-400 text-xl"></i>
-            Zapnout myčku
+        <!-- User Badge -->
+        <button id="userBadgeBtn" class="cozy-glass rounded-full px-3 py-1.5 flex items-center gap-1.5 active:scale-95 transition-transform" title="Změnit jméno">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="displayUsername" class="text-xs font-extrabold text-stone-700 max-w-[92px] truncate">…</span>
         </button>
+      </div>
     </div>
+  </header>
 
-    <!-- 1. POP-UP OKNO: Nakrmit myčku (Spuštění) -->
-    <div id="actionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center sm:px-4">
-        <div class="bg-white w-full sm:max-w-sm rounded-t-[2.5rem] sm:rounded-[2.5rem] p-6 pb-10 sm:pb-6 shadow-2xl modal-enter relative">
-            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6 sm:hidden"></div>
-            
-            <h2 class="text-2xl font-bold text-center mb-1 text-slate-900">Nakrmit myčku</h2>
-            <p id="actionModalSubtitle" class="text-sm text-slate-500 text-center mb-6 font-medium">Automatický výběr pro dnešní den</p>
-            
-            <div id="actionCard" class="relative bg-slate-50 border-2 border-teal-100/80 rounded-3xl p-6 mb-6 flex flex-col items-center justify-center transition-all group">
-                <!-- 3 tečky (Kebab menu) -->
-                <button id="menuDotsBtn" class="absolute top-4 right-4 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 bg-white hover:bg-slate-100 rounded-full shadow-sm transition-all z-20">
-                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
-                </button>
-                
-                <!-- Dropdown s výběrem jiných tablet -->
-                <div id="dropdownMenu" class="absolute top-14 right-4 bg-white rounded-2xl shadow-xl border border-slate-100 w-52 py-2 hidden z-30 dropdown-enter overflow-hidden">
-                    <div class="px-4 py-2 text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">Vybrat jinou</div>
-                    <div id="dropdownItemsContainer"></div>
-                </div>
-
-                <!-- Ikona a název vybrané tablety -->
-                <div id="selectedTabletIcon" class="w-24 h-24 rounded-[2rem] flex items-center justify-center text-white mb-4 shadow-xl transition-all transform group-hover:scale-105"></div>
-                <div id="selectedTabletName" class="text-xl font-extrabold text-slate-800">Všední dny</div>
-                
-                <!-- Odpočet -1 ks -->
-                <div class="mt-3 bg-red-50 border border-red-100 text-red-600 px-4 py-1.5 rounded-full font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-minus text-xs"></i> 1 ks
-                </div>
-            </div>
-
-            <div class="flex gap-3">
-                <button id="cancelActionBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-4 rounded-2xl transition-colors">
-                    Zrušit
-                </button>
-                <button id="confirmActionBtn" class="flex-[2] bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-teal-500/30 transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check"></i> Potvrdit
-                </button>
-            </div>
+  <!-- 3D Projected Hotspots (Overview Mode Only) -->
+  <div id="hotspotsLayer" class="fixed inset-0 z-20 pointer-events-none">
+    <!-- Dishwasher Hotspot -->
+    <button id="hotspotDishwasher" class="hotspot-pill hotspot-float pointer-events-auto cozy-glass rounded-2xl px-3 py-2 flex items-center gap-2 hover:scale-105 transition-transform hidden">
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-sm shadow-sm">🫧</span>
+      <div class="text-left leading-tight">
+        <div class="font-display text-xs font-bold text-stone-800 flex items-center gap-1">
+          Myčka
+          <span id="hotspotDwWarn" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
         </div>
-    </div>
+        <div id="hotspotDwStatus" class="text-[10px] font-bold text-stone-500">Načítám…</div>
+      </div>
+    </button>
 
-    <!-- 2. POP-UP OKNO: Doplnit zásoby (Sklad) -->
-    <div id="restockModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center px-4 transition-opacity duration-300">
-        <div class="glass-panel rounded-[2.5rem] p-6 w-full max-w-sm modal-enter shadow-2xl relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
-            
-            <h2 class="text-2xl font-bold text-center mt-2 mb-1 text-slate-900">Doplnit zásoby</h2>
-            <p id="restockModalSubtitle" class="text-sm text-teal-600 text-center mb-6 font-bold uppercase tracking-wide">Typ tablety</p>
-
-            <div class="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1.5 pl-1 uppercase tracking-wide">Kusů</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-plus text-teal-500"></i>
-                        </div>
-                        <input type="number" id="restockAmountInput" value="30" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all font-bold text-lg text-slate-800">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 mb-1.5 pl-1 uppercase tracking-wide">Cena (Kč)</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-coins text-amber-500"></i>
-                        </div>
-                        <input type="number" id="restockPriceInput" placeholder="Např. 399" min="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all font-bold text-lg text-slate-800">
-                    </div>
-                </div>
-            </div>
-
-            <div class="mb-8">
-                <label class="block text-xs font-bold text-slate-500 mb-1.5 pl-1 uppercase tracking-wide">Značka / Poznámka</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-tag text-slate-400"></i>
-                    </div>
-                    <input type="text" id="restockBrandInput" placeholder="Např. Somat Gold" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all font-medium text-slate-700">
-                </div>
-            </div>
-
-            <div class="flex gap-3">
-                <button id="cancelRestockBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-xl transition-colors">Zrušit</button>
-                <button id="confirmRestockBtn" class="flex-[2] bg-teal-500 hover:bg-teal-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-teal-500/30 transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check"></i> Uložit
-                </button>
-            </div>
+    <!-- Fridge / Shopping List Hotspot -->
+    <button id="hotspotFridge" class="hotspot-pill hotspot-float pointer-events-auto cozy-glass rounded-2xl px-3 py-2 flex items-center gap-2 hover:scale-105 transition-transform hidden" style="animation-delay: -1.4s">
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-sm shadow-sm">📝</span>
+      <div class="text-left leading-tight">
+        <div class="font-display text-xs font-bold text-stone-800 flex items-center gap-1">
+          Nákup
+          <span id="hotspotShopUrgent" class="hidden text-[10px]">📌</span>
         </div>
+        <div id="hotspotShopCount" class="text-[10px] font-bold text-stone-500">0 položek</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- Subtle Overview Hint -->
+  <div id="overviewHint" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-300">
+    <div class="bg-stone-900/65 text-amber-50/95 backdrop-blur-md text-[11px] font-semibold px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap">
+      Ťukni na myčku nebo seznam na ledničce • Tažením se rozhlédni
+    </div>
+  </div>
+
+  <!-- ==========================================
+       VIEW 1: DISHWASHER (GNOME VILLAGE OVERLAY + BOTTOM SHEET)
+       ========================================== -->
+  <section id="dishwasherPanel" class="fixed inset-0 z-[25] pointer-events-none hidden">
+    <!-- Top hint pill above gnome village -->
+    <div class="fixed top-16 left-1/2 -translate-x-1/2 pointer-events-auto">
+      <div class="bg-stone-900/70 text-amber-100 backdrop-blur-md text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm whitespace-nowrap flex items-center gap-1.5">
+        <span>🧙‍♂️</span>
+        <span>Skřítčí vesnička • ťukni na silo pro výběr tablety</span>
+      </div>
     </div>
 
-    <!-- Firebase Script (Realtime Database verze) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-        import { getDatabase, ref, onValue, push, runTransaction, serverTimestamp, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+    <!-- Collapsible Bottom Sheet -->
+    <div id="dishwasherSheet" class="fixed left-0 right-0 bottom-20 px-3 pointer-events-none flex justify-center">
+      <div class="pointer-events-auto cozy-glass w-full max-w-md rounded-3xl p-3.5 shadow-2xl animate-pop-in flex flex-col max-h-[54vh]">
+        <!-- Handle & Collapse Toggle -->
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <div class="font-display font-bold text-stone-800 text-base flex items-center gap-1.5">
+            <span>🫧</span> Myčka & Skřítci
+          </div>
+          <button id="dwToggleSheetBtn" class="text-[11px] font-bold text-stone-500 hover:text-stone-800 bg-stone-200/70 px-2.5 py-1 rounded-full transition-colors">
+            Sbalit na skřítky ▼
+          </button>
+        </div>
 
-        // TVOJE REÁLNÁ FIREBASE KONFIGURACE
-        const firebaseConfig = {
-            apiKey: "AIzaSyBm-G6EWfvWtG_l9rkNQgCy9tIQCMa1qRc",
-            authDomain: "mycka-98636.firebaseapp.com",
-            databaseURL: "https://mycka-98636-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "mycka-98636",
-            storageBucket: "mycka-98636.firebasestorage.app",
-            messagingSenderId: "682097527249",
-            appId: "1:682097527249:web:360a72d240b7e723c878f0"
-        };
+        <!-- Live Status Banner (Always Visible even when collapsed!) -->
+        <div id="dwStatusCard" class="mb-2.5"></div>
 
-        const TABLET_TYPES = {
-            'vsedni': { id: 'vsedni', name: 'Všední dny', color: 'from-blue-400 to-blue-500', shadow: 'shadow-blue-500/30', icon: '<i class="fa-solid fa-jug-detergent text-2xl"></i>', iconLarge: '<i class="fa-solid fa-jug-detergent text-4xl"></i>' },
-            'sobota': { id: 'sobota', name: 'Sobota', color: 'from-indigo-400 to-purple-500', shadow: 'shadow-purple-500/30', icon: '<i class="fa-solid fa-wine-glass text-2xl"></i>', iconLarge: '<i class="fa-solid fa-wine-glass text-4xl"></i>' },
-            'nedele': { id: 'nedele', name: 'Neděle', color: 'from-amber-400 to-orange-500', shadow: 'shadow-orange-500/30', icon: '<i class="fa-solid fa-mug-hot text-2xl"></i>', iconLarge: '<i class="fa-solid fa-mug-hot text-4xl"></i>' }
-        };
-        const MAX_TABLETS = 50;
-        
-        let localUsername = localStorage.getItem('mycka_username') || '';
-        let currentInventory = { vsedni: 0, sobota: 0, nedele: 0 }; 
-        let selectedTypeForAction = 'vsedni';
-        let selectedTypeForRestock = null;
-        let isDropdownOpen = false;
+        <!-- Collapsible Sheet Body -->
+        <div id="dwSheetBody" class="flex flex-col min-h-0 flex-1">
+          <!-- Tabs -->
+          <div class="bg-stone-200/60 p-1 rounded-2xl flex gap-1 mb-2.5 shrink-0">
+            <button data-dw-tab="stock">Sklad</button>
+            <button data-dw-tab="history">Historie</button>
+            <button data-dw-tab="stats">Statistiky</button>
+          </div>
 
-        const mainFabBtn = document.getElementById('mainFabBtn');
-        const connectionStatus = document.getElementById('connectionStatus');
-        
-        // Firebase Setup
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        
-        const inventoryRef = ref(db, "mycka/inventory");
-        const historyRef = ref(db, "mycka/history");
-        const connectedRef = ref(db, ".info/connected");
+          <!-- Scrollable Tab Content -->
+          <div id="dwTabContent" class="overflow-y-auto no-scrollbar pr-0.5 flex-1 min-h-0"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        // Detekce připojení
-        onValue(connectedRef, (snap) => {
-            if (snap.val() === true) {
-                connectionStatus.classList.add('-translate-y-full', 'opacity-0');
-                mainFabBtn.disabled = false;
-                mainFabBtn.classList.replace('bg-slate-400', 'bg-slate-900');
-                mainFabBtn.classList.add('shadow-slate-900/40');
-            } else {
-                connectionStatus.textContent = "Čekám na připojení...";
-                connectionStatus.classList.replace('bg-amber-100', 'bg-red-100');
-                connectionStatus.classList.replace('text-amber-700', 'text-red-700');
-                mainFabBtn.disabled = true;
-                mainFabBtn.classList.replace('bg-slate-900', 'bg-slate-400');
-            }
-        });
+  <!-- ==========================================
+       VIEW 2: FRIDGE MAGNETIC SHOPPING NOTEPAD (3D PAGE FLIP)
+       ========================================== -->
+  <section id="shoppingPanel" class="fixed inset-0 z-[25] pointer-events-none hidden flex items-center justify-center px-3 pt-16 pb-24">
+    <div class="notepad-scene pointer-events-auto w-full max-w-md h-full max-h-[650px] animate-pop-in">
+      <div id="notepadFlipCard" class="notepad-card">
+        <!-- FRONT PAGE: Shopping List (Add Mode & Shop Mode) -->
+        <div class="notepad-face">
+          <!-- Top Kraft Tape + 3D Magnets Header -->
+          <div class="bg-[#f3dfc1] border-b border-amber-900/10 px-4 pt-3 pb-2.5 relative shrink-0">
+            <!-- Cute Decorative Magnets -->
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="magnet-dot bg-gradient-to-br from-rose-400 to-rose-600"></span>
+                <h2 class="font-display font-bold text-stone-800 text-lg leading-none">Nákupní seznam</h2>
+              </div>
+              <button id="flipToBackBtn" class="bg-white/85 hover:bg-white text-stone-700 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs border border-amber-900/10 active:scale-95 transition-all flex items-center gap-1">
+                <span>Otočit list</span>
+                <span>↻</span>
+              </button>
+            </div>
 
-        // Posluchač pro zásoby
-        onValue(inventoryRef, (snap) => {
-            currentInventory = snap.val() || { vsedni: 0, sobota: 0, nedele: 0 };
-            renderInventoryUI();
-        });
+            <!-- Two-Mode Switcher: Přidávání vs Nakupování -->
+            <div class="bg-amber-950/10 p-1 rounded-2xl flex gap-1">
+              <button data-shop-mode="add">✏️ Přidávání</button>
+              <button data-shop-mode="shop">🛒 Nakupování</button>
+            </div>
+          </div>
 
-        // Posluchač pro historii
-        onValue(query(historyRef, orderByChild("timestamp"), limitToLast(20)), (snap) => {
-            const historyData = [];
-            snap.forEach(child => {
-                historyData.push({ id: child.key, ...child.val() });
-            });
-            historyData.reverse(); 
-            renderHistoryUI(historyData);
-        });
+          <!-- ADD MODE Quick-Entry Bar -->
+          <div id="shopAddFormWrap" class="px-3.5 pt-3 pb-2 border-b border-stone-200/80 bg-white/70 shrink-0 space-y-2">
+            <form id="shopAddForm" class="flex items-center gap-1.5">
+              <input id="shopItemInput" type="text" placeholder="Co koupit? (Enter přidá…)" autocomplete="off"
+                class="flex-1 min-w-0 bg-white border border-stone-300/90 rounded-xl px-3 py-2 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <input id="shopQtyInput" type="text" placeholder="Mn." autocomplete="off"
+                class="w-16 bg-white border border-stone-300/90 rounded-xl px-2 py-2 text-xs font-bold text-stone-700 text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <button id="shopUrgentDraftBtn" type="button" title="Spěchá"
+                class="shrink-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-rose-600 text-xs font-bold transition-all">📌</button>
+              <button type="submit"
+                class="shrink-0 bg-stone-900 hover:bg-stone-800 text-amber-50 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition-transform">
+                +
+              </button>
+            </form>
+            <!-- Auto-guessed / selectable category pills -->
+            <div id="shopCategoryRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
 
-        function renderInventoryUI() {
-            const container = document.getElementById('inventoryContainer');
-            container.innerHTML = '';
-            
-            Object.values(TABLET_TYPES).forEach(typeDef => {
-                const count = currentInventory[typeDef.id] || 0;
-                const isLow = count < 5;
-                const percentage = Math.min(100, Math.max(0, (count / MAX_TABLETS) * 100));
-                
-                const borderClass = isLow ? 'border-red-300 shadow-red-100/50' : 'border-slate-100 shadow-slate-200/40';
-                const bgClass = isLow ? 'bg-red-50/30' : 'bg-white';
-                
-                const card = document.createElement('div');
-                card.className = `rounded-3xl p-5 border-2 shadow-sm relative overflow-hidden ${borderClass} ${bgClass} transition-colors duration-300`;
-                card.innerHTML = `
-                    <div class="flex justify-between items-center mb-4 relative z-10">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${typeDef.color} shadow-lg ${typeDef.shadow} flex items-center justify-center text-white">
-                                ${typeDef.icon}
-                            </div>
-                            <div>
-                                <div class="font-extrabold text-slate-800 text-lg leading-tight">${typeDef.name}</div>
-                                <div class="text-sm font-bold mt-0.5 ${isLow ? 'text-red-500 animate-pulse' : 'text-slate-500'}">
-                                    ${count} ks ${isLow ? '<i class="fa-solid fa-circle-exclamation ml-1"></i>' : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <button onclick="window.triggerRestock('${typeDef.id}')" class="text-sm bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-transform active:scale-95 z-20 relative">
-                            <i class="fa-solid fa-plus text-xs mr-1"></i> Doplnit
-                        </button>
-                    </div>
-                    <div class="w-full bg-slate-200/70 rounded-full h-3 relative overflow-hidden z-10">
-                        <div class="h-full rounded-full transition-all duration-700 ease-out ${isLow ? 'bg-red-500' : 'bg-teal-500'}" style="width: ${percentage}%"></div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
+          <!-- SHOP MODE Progress Header -->
+          <div id="shopProgressWrap" class="hidden px-4 py-2.5 border-b border-stone-200/80 bg-emerald-50/70 shrink-0">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
+              <span>🛒 Režim nakupování • seřazeno podle uliček</span>
+              <span id="shopProgressText">0 / 0 v košíku</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
+              <div id="shopProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
 
-        function renderHistoryUI(historyList) {
-            const container = document.getElementById('historyContainer');
-            container.innerHTML = '';
-            
-            if (historyList.length === 0) {
-                container.innerHTML = `<div class="text-sm font-medium text-slate-400 text-center py-6 flex flex-col items-center gap-2 z-10 relative bg-white rounded-2xl border border-slate-100"><i class="fa-solid fa-clipboard-list text-2xl text-slate-300"></i>Zatím je tu prázdno.</div>`;
-                return;
-            }
+          <!-- Scrollable Shopping Items Area -->
+          <div id="shopListMount" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3"></div>
 
-            historyList.forEach((item) => {
-                const typeDef = TABLET_TYPES[item.type] || TABLET_TYPES['vsedni'];
-                const date = new Date(item.timestamp);
-                const today = new Date();
-                const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
-                
-                const timeStr = isToday ? `Dnes v ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}` : `${date.getDate()}.${date.getMonth()+1}. ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+          <!-- Sticky Finish Trip Bar (Shop mode when items are checked) -->
+          <div id="shopFinishBar" class="hidden px-3.5 py-2.5 bg-gradient-to-t from-[#fffdf7] via-[#fffdf7] to-transparent border-t border-stone-200/70 shrink-0">
+            <button id="openFinishTripBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+              <span>✓</span>
+              <span id="finishBarLabel">Dokončit nákup</span>
+            </button>
+          </div>
+        </div>
 
-                const entry = document.createElement('div');
-                entry.className = "relative pl-12 py-3 mb-2 last:mb-0 group z-10";
-                
-                let iconHtml = '', actionTextHtml = '';
-                if (item.action === 'restock') {
-                    iconHtml = `<div class="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center text-white ring-[6px] ring-white z-10 shadow-sm shadow-green-500/30"><i class="fa-solid fa-box-open"></i></div>`;
-                    
-                    const brandStr = item.brand ? `<span class="text-slate-700 font-bold">${item.brand}</span>` : '';
-                    const priceStr = item.price ? `<span class="text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded ml-1">${item.price} Kč</span>` : '';
-                    
-                    actionTextHtml = `
-                        <div class="text-slate-500 font-medium flex items-center gap-1.5 flex-wrap mt-1">
-                            Doplnil(a) <span class="text-slate-700 font-bold mx-1">${typeDef.name}</span>
-                            <span class="text-emerald-600 font-extrabold bg-emerald-50 px-1.5 py-0.5 rounded text-xs ml-1">+${item.amount} ks</span>
-                        </div>
-                        ${(item.brand || item.price) ? `<div class="mt-2 text-xs text-slate-500 flex items-center gap-2"><i class="fa-solid fa-basket-shopping text-slate-300"></i> ${brandStr}${priceStr}</div>` : ''}
-                    `;
-                } else {
-                    iconHtml = `<div class="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-gradient-to-br ${typeDef.color} flex items-center justify-center text-white ring-[6px] ring-white z-10 shadow-sm ${typeDef.shadow}">${typeDef.icon}</div>`;
-                    actionTextHtml = `
-                        <div class="text-slate-500 font-medium flex items-center gap-1.5">
-                            Zapnul(a) myčku <i class="fa-solid fa-arrow-right text-[10px] text-slate-300"></i> <span class="text-slate-700 font-bold">${typeDef.name}</span>
-                        </div>
-                    `;
-                }
-                
-                entry.innerHTML = `
-                    ${iconHtml}
-                    <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm text-sm transition-all group-hover:shadow-md group-hover:border-slate-200">
-                        <div class="flex justify-between items-start mb-1">
-                            <span class="font-extrabold text-slate-800">${item.user}</span>
-                            <span class="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md">${timeStr}</span>
-                        </div>
-                        ${actionTextHtml}
-                    </div>
-                `;
-                container.appendChild(entry);
-            });
-        }
+        <!-- BACK PAGE: Quick Frequent Items & Shopping History -->
+        <div class="notepad-face notepad-face-back">
+          <div class="bg-[#e8d9c4] border-b border-amber-900/10 px-4 py-3 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+              <span class="magnet-dot bg-gradient-to-br from-sky-400 to-blue-600"></span>
+              <h2 class="font-display font-bold text-stone-800 text-lg leading-none">Rychlé & Historie</h2>
+            </div>
+            <button id="flipToFrontBtn" class="bg-stone-800 hover:bg-stone-900 text-amber-50 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs active:scale-95 transition-all flex items-center gap-1">
+              <span>↺</span>
+              <span>Zpět na seznam</span>
+            </button>
+          </div>
 
-        // Uživatelské jméno
-        const nameModal = document.getElementById('nameModal');
-        const displayUsername = document.getElementById('displayUsername');
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-5">
+            <!-- Frequent Quick-Add Chips -->
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2">
+                ⚡ Často kupované (1-klik přidání)
+              </div>
+              <div id="shopFrequentMount" class="flex flex-wrap gap-1.5"></div>
+            </div>
 
-        function initUser() {
-            if (!localUsername) {
-                nameModal.classList.remove('hidden');
-            } else {
-                displayUsername.textContent = localUsername;
-            }
-        }
+            <!-- Past Shopping Trips -->
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2">
+                🧾 Poslední nákupy
+              </div>
+              <div id="shopHistoryMount" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        document.getElementById('saveNameBtn').addEventListener('click', () => {
-            const inputVal = document.getElementById('usernameInput').value.trim();
-            if (inputVal) {
-                localUsername = inputVal;
-                localStorage.setItem('mycka_username', inputVal); 
-                displayUsername.textContent = localUsername;
-                nameModal.style.opacity = '0';
-                setTimeout(() => nameModal.classList.add('hidden'), 300);
-            }
-        });
+  <!-- ==========================================
+       BOTTOM FLOATING QUICK-NAV BAR (ALWAYS ACCESSIBLE)
+       ========================================== -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-full max-w-sm px-4 pointer-events-none">
+    <div class="pointer-events-auto cozy-glass rounded-full p-1.5 flex items-center justify-between gap-1 shadow-xl">
+      <button data-nav-view="kitchen" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+        <span>🏡</span>
+        <span>Kuchyň</span>
+      </button>
+      <button data-nav-view="dishwasher" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all relative">
+        <span>🫧</span>
+        <span>Myčka</span>
+        <span id="navDwDot" class="hidden w-2 h-2 rounded-full bg-sky-500"></span>
+      </button>
+      <button data-nav-view="fridge" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all relative">
+        <span>🛒</span>
+        <span>Nákup</span>
+        <span id="navShopBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
 
-        // ==========================================
-        // Logika pro Pop-up 2: Doplnění skladu (Restock)
-        // ==========================================
-        const restockModal = document.getElementById('restockModal');
-        const restockAmountInput = document.getElementById('restockAmountInput');
-        const restockPriceInput = document.getElementById('restockPriceInput');
-        const restockBrandInput = document.getElementById('restockBrandInput');
+  <!-- ==========================================
+       MODALS
+       ========================================== -->
 
-        window.triggerRestock = function(typeId) {
-            selectedTypeForRestock = typeId;
-            document.getElementById('restockModalSubtitle').textContent = TABLET_TYPES[typeId].name;
-            restockAmountInput.value = '30';
-            restockPriceInput.value = '';
-            restockBrandInput.value = '';
-            restockModal.classList.remove('hidden');
-        };
+  <!-- 1. Username Modal -->
+  <div id="nameModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center px-4">
+    <div class="cozy-glass rounded-3xl p-6 w-full max-w-sm animate-pop-in relative">
+      <button id="closeNameModalBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 text-lg font-bold">✕</button>
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-500/30">
+        👨‍🍳
+      </div>
+      <h2 class="font-display text-2xl font-bold text-center text-stone-800 mb-1">Vítej v kuchyni!</h2>
+      <p class="text-xs text-center text-stone-500 mb-5">Zadej své jméno, ať víme, kdo zapíná myčku a píše na nákupní seznam.</p>
+      <input id="usernameInput" type="text" placeholder="Tvoje jméno…"
+        class="w-full bg-white border border-stone-200 rounded-2xl px-4 py-3.5 mb-4 font-bold text-stone-800 focus:outline-none focus:ring-4 focus:ring-amber-400/25 focus:border-amber-400" />
+      <button id="saveNameBtn" class="w-full bg-stone-900 hover:bg-stone-800 text-amber-50 font-bold py-3.5 rounded-2xl shadow-lg active:scale-95 transition-transform">
+        Vstoupit do kuchyně
+      </button>
+    </div>
+  </div>
 
-        document.getElementById('cancelRestockBtn').addEventListener('click', () => {
-            restockModal.classList.add('hidden');
-        });
+  <!-- 2. Start Dishwasher Modal -->
+  <div id="dwStartModal" class="fixed inset-0 bg-stone-950/55 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-3">
+    <div class="bg-[#fffcf7] rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-stone-200 animate-pop-in">
+      <h3 class="font-display text-xl font-bold text-stone-800 text-center">Nakrmit myčku</h3>
+      <p class="text-xs text-stone-500 text-center mb-4">Vyber tabletu (skřítci ji hned přinesou) a délku programu</p>
 
-        document.getElementById('confirmRestockBtn').addEventListener('click', async () => {
-            const amount = parseInt(restockAmountInput.value) || 0;
-            const price = parseInt(restockPriceInput.value) || 0;
-            const brand = restockBrandInput.value.trim();
+      <div id="dwStartTabletList" class="space-y-2 mb-4"></div>
 
-            if (amount <= 0) {
-                restockAmountInput.classList.add('border-red-500', 'translate-x-2');
-                setTimeout(() => restockAmountInput.classList.remove('translate-x-2', 'border-red-500'), 200);
-                return;
-            }
+      <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5 px-1">Program mytí</div>
+      <div id="dwStartCycleList" class="flex gap-2 mb-5"></div>
 
-            try {
-                await runTransaction(ref(db, `mycka/inventory/${selectedTypeForRestock}`), (currentVal) => {
-                    return (currentVal || 0) + amount;
-                });
-                
-                await push(historyRef, { 
-                    action: 'restock', 
-                    user: localUsername || 'Neznámý uživatel', 
-                    type: selectedTypeForRestock, 
-                    amount: amount, 
-                    price: price, 
-                    brand: brand, 
-                    timestamp: serverTimestamp() 
-                });
-                
-                restockModal.classList.add('hidden');
-            } catch (error) { console.error(error); }
-        });
+      <div class="flex gap-2.5">
+        <button id="dwCancelStartBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zrušit</button>
+        <button id="dwConfirmStartBtn" class="flex-[2] bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-sky-600/25 active:scale-95 transition-transform">
+          🫧 Spustit myčku
+        </button>
+      </div>
+    </div>
+  </div>
 
-        // ==========================================
-        // Logika pro Pop-up 1: Nakrmit myčku (Action Modal)
-        // ==========================================
-        const actionModal = document.getElementById('actionModal');
-        const dropdownMenu = document.getElementById('dropdownMenu');
-        const menuDotsBtn = document.getElementById('menuDotsBtn');
+  <!-- 3. Restock Tablets Modal -->
+  <div id="dwRestockModal" class="fixed inset-0 bg-stone-950/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#fffcf7] rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-stone-200 animate-pop-in">
+      <h3 class="font-display text-xl font-bold text-stone-800 text-center">Doplnit kontejner</h3>
+      <p id="dwRestockSubtitle" class="text-xs font-bold text-amber-700 text-center uppercase tracking-wide mb-4"></p>
 
-        function getAutoSelectedType() {
-            const day = new Date().getDay();
-            if (day === 0) return 'nedele';
-            if (day === 6) return 'sobota';
-            return 'vsedni';
-        }
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Kusů</label>
+          <input id="dwRestockAmount" type="number" min="1" value="30"
+            class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Cena (Kč)</label>
+          <input id="dwRestockPrice" type="number" min="0" placeholder="Např. 399"
+            class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+      </div>
 
-        function updateActionModalCard(typeId) {
-            const typeDef = TABLET_TYPES[typeId];
-            const iconEl = document.getElementById('selectedTabletIcon');
-            iconEl.className = `w-24 h-24 rounded-[2rem] flex items-center justify-center text-white mb-4 shadow-xl transition-all transform group-hover:scale-105 bg-gradient-to-br ${typeDef.color} ${typeDef.shadow}`;
-            iconEl.innerHTML = typeDef.iconLarge;
-            document.getElementById('selectedTabletName').textContent = typeDef.name;
-        }
+      <div class="mb-5">
+        <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Značka / Poznámka</label>
+        <input id="dwRestockBrand" type="text" placeholder="Např. Somat Gold"
+          class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      </div>
 
-        function buildDropdownMenu() {
-            const container = document.getElementById('dropdownItemsContainer');
-            container.innerHTML = '';
-            Object.values(TABLET_TYPES).forEach(typeDef => {
-                if (typeDef.id === selectedTypeForAction) return;
-                
-                const item = document.createElement('button');
-                item.className = "w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 transition-colors text-sm font-bold text-slate-700 border-b border-slate-50 last:border-0";
-                item.innerHTML = `<div class="w-8 h-8 rounded-lg bg-gradient-to-br ${typeDef.color} flex items-center justify-center text-white shadow-sm">${typeDef.icon}</div>${typeDef.name}`;
-                item.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    selectedTypeForAction = typeDef.id;
-                    updateActionModalCard(selectedTypeForAction);
-                    document.getElementById('actionModalSubtitle').textContent = 'Manuálně vybráno';
-                    dropdownMenu.classList.add('hidden');
-                    isDropdownOpen = false;
-                });
-                container.appendChild(item);
-            });
-        }
+      <div class="flex gap-2.5">
+        <button id="dwCancelRestockBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zrušit</button>
+        <button id="dwConfirmRestockBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform">
+          🚂 Přivézt do sila
+        </button>
+      </div>
+    </div>
+  </div>
 
-        // Otevření modálu po kliknutí na hlavní plovoucí tlačítko
-        mainFabBtn.addEventListener('click', () => {
-            if (mainFabBtn.disabled) return;
-            selectedTypeForAction = getAutoSelectedType();
-            updateActionModalCard(selectedTypeForAction);
-            document.getElementById('actionModalSubtitle').textContent = 'Automatický výběr pro dnešní den';
-            dropdownMenu.classList.add('hidden');
-            isDropdownOpen = false;
-            actionModal.classList.remove('hidden');
-        });
+  <!-- 4. Finish Shopping Trip Modal -->
+  <div id="shopFinishModal" class="fixed inset-0 bg-stone-950/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#fffcf7] rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-stone-200 animate-pop-in">
+      <div class="text-center text-3xl mb-1">🛍️</div>
+      <h3 class="font-display text-xl font-bold text-stone-800 text-center">Dokončit nákup</h3>
+      <p class="text-xs text-stone-500 text-center mb-4">
+        Odškrtnutých položek: <b id="finishTripCount">0</b>. Neodškrtnuté zůstanou na seznamu na příště.
+      </p>
 
-        // Zavření modálu
-        document.getElementById('cancelActionBtn').addEventListener('click', () => {
-            actionModal.classList.add('hidden');
-        });
+      <div class="mb-5">
+        <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">Útrata celkem (volitelné, Kč)</label>
+        <input id="finishTripCostInput" type="number" min="0" placeholder="Např. 850"
+          class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 font-extrabold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+      </div>
 
-        // Otevírání 3 teček (Kebab menu)
-        menuDotsBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            isDropdownOpen = !isDropdownOpen;
-            if (isDropdownOpen) {
-                buildDropdownMenu();
-                dropdownMenu.classList.remove('hidden');
-            } else {
-                dropdownMenu.classList.add('hidden');
-            }
-        });
+      <div class="flex gap-2.5">
+        <button id="cancelFinishTripBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zpět</button>
+        <button id="confirmFinishTripBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform">
+          ✓ Uložit & Uklidit
+        </button>
+      </div>
+    </div>
+  </div>
 
-        // Zavření dropdownu při kliknutí mimo něj v rámci modálu
-        actionModal.addEventListener('click', (e) => {
-            if (isDropdownOpen && !dropdownMenu.contains(e.target) && !menuDotsBtn.contains(e.target)) {
-                dropdownMenu.classList.add('hidden');
-                isDropdownOpen = false;
-            }
-        });
-
-        // Potvrzení a odečtení tablety ze skladu
-        const confirmActionBtn = document.getElementById('confirmActionBtn');
-        confirmActionBtn.addEventListener('click', async () => {
-            const currentCount = currentInventory[selectedTypeForAction] || 0;
-            
-            if (currentCount <= 0) {
-                // Zatřesení kartou, pokud je sklad na nule
-                const card = document.getElementById('actionCard');
-                card.classList.add('border-red-500', 'translate-x-2');
-                setTimeout(() => card.classList.remove('translate-x-2'), 100);
-                setTimeout(() => card.classList.add('-translate-x-2'), 200);
-                setTimeout(() => card.classList.remove('-translate-x-2', 'border-red-500'), 300);
-                return;
-            }
-
-            const originalContent = confirmActionBtn.innerHTML;
-            confirmActionBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-            confirmActionBtn.disabled = true;
-
-            try {
-                await runTransaction(ref(db, `mycka/inventory/${selectedTypeForAction}`), (currentVal) => {
-                    if ((currentVal || 0) <= 0) return;
-                    return currentVal - 1;
-                });
-
-                await push(historyRef, {
-                    action: 'use',
-                    user: localUsername || 'Neznámý uživatel',
-                    type: selectedTypeForAction,
-                    timestamp: serverTimestamp()
-                });
-                
-                actionModal.classList.add('hidden');
-            } catch (error) {
-                console.error("Chyba při použití tablety:", error);
-            } finally {
-                confirmActionBtn.innerHTML = originalContent;
-                confirmActionBtn.disabled = false;
-            }
-        });
-
-        // Start aplikace
-        window.addEventListener('DOMContentLoaded', initUser);
-    </script>
 </body>
 </html>
