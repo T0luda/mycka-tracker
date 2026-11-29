@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-BLKNeQV3.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-Es3L4Yji.js">
+  <script type="module" crossorigin src="./assets/index-OiGnlk_3.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-DguBe2E7.js">
   <link rel="modulepreload" crossorigin href="./assets/gsap-DdEiTQuA.js">
   <link rel="modulepreload" crossorigin href="./assets/firebase-C3WJcXVx.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-DjYlpuWd.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-CbAS1SO_.css">
 </head>
 <body>
   <!-- Fullscreen 3D Cozy Kitchen Diorama Canvas -->
@@ -25,9 +25,7 @@
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <!-- Brand / Back to Kitchen button -->
       <button id="brandHomeBtn" class="pointer-events-auto cozy-glass rounded-full pl-2.5 pr-4 py-1.5 flex items-center gap-2.5 active:scale-95 transition-transform">
-        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-base shadow-sm">
-          🏡
-        </span>
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-sm" data-icon="home" data-icon-class="w-4 h-4"></span>
         <div class="text-left leading-tight">
           <div class="font-display font-bold text-stone-800 text-sm">Kuchyň</div>
           <div id="headerSubtitle" class="text-[10px] font-bold text-amber-700 uppercase tracking-wide">3D Přehled</div>
@@ -53,10 +51,10 @@
   <div id="hotspotsLayer" class="fixed inset-0 z-20 pointer-events-none">
     <!-- Dishwasher Hotspot -->
     <button id="hotspotDishwasher" class="hotspot-pill hotspot-float pointer-events-auto cozy-glass rounded-2xl px-3 py-2 flex items-center gap-2 hover:scale-105 transition-transform hidden">
-      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-sm shadow-sm">🫧</span>
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-sm" data-icon="droplets" data-icon-class="w-4 h-4"></span>
       <div class="text-left leading-tight">
         <div class="font-display text-xs font-bold text-stone-800 flex items-center gap-1">
-          Myčka
+          <span>Myčka</span>
           <span id="hotspotDwWarn" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
         </div>
         <div id="hotspotDwStatus" class="text-[10px] font-bold text-stone-500">Načítám…</div>
@@ -65,11 +63,11 @@
 
     <!-- Fridge / Shopping List Hotspot -->
     <button id="hotspotFridge" class="hotspot-pill hotspot-float pointer-events-auto cozy-glass rounded-2xl px-3 py-2 flex items-center gap-2 hover:scale-105 transition-transform hidden" style="animation-delay: -1.4s">
-      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-sm shadow-sm">📝</span>
+      <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-sm" data-icon="clipboard-list" data-icon-class="w-4 h-4"></span>
       <div class="text-left leading-tight">
         <div class="font-display text-xs font-bold text-stone-800 flex items-center gap-1">
-          Nákup
-          <span id="hotspotShopUrgent" class="hidden text-[10px]">📌</span>
+          <span>Nákup</span>
+          <span id="hotspotShopUrgent" class="hidden text-rose-500" data-icon="pin" data-icon-class="w-3 h-3"></span>
         </div>
         <div id="hotspotShopCount" class="text-[10px] font-bold text-stone-500">0 položek</div>
       </div>
@@ -84,14 +82,14 @@
   </div>
 
   <!-- ==========================================
-       VIEW 1: DISHWASHER (GNOME VILLAGE OVERLAY + BOTTOM SHEET)
+       VIEW 1: DISHWASHER (SMURF VILLAGE OVERLAY + BOTTOM SHEET)
        ========================================== -->
   <section id="dishwasherPanel" class="fixed inset-0 z-[25] pointer-events-none hidden">
     <!-- Top hint pill above gnome village -->
     <div class="fixed top-16 left-1/2 -translate-x-1/2 pointer-events-auto">
       <div class="bg-stone-900/70 text-amber-100 backdrop-blur-md text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm whitespace-nowrap flex items-center gap-1.5">
-        <span>🍄</span>
-        <span>Šmoulí vesnička • ťukni na houbové silo nebo táhni pro rozhlédnutí</span>
+        <span data-icon="trees" data-icon-class="w-3.5 h-3.5 text-emerald-300"></span>
+        <span>Skřítčí vesnička • ťukni na houbové silo nebo táhni pro rozhlédnutí</span>
       </div>
     </div>
 
@@ -101,23 +99,34 @@
         <!-- Handle & Collapse Toggle -->
         <div class="flex items-center justify-between mb-2.5 px-1">
           <div class="font-display font-bold text-stone-800 text-base flex items-center gap-1.5">
-            <span>🫧</span> Myčka & Skřítci
+            <span class="text-sky-600" data-icon="droplets" data-icon-class="w-4 h-4"></span>
+            <span>Myčka & Skřítci</span>
           </div>
-          <button id="dwToggleSheetBtn" class="text-[11px] font-bold text-stone-500 hover:text-stone-800 bg-stone-200/70 px-2.5 py-1 rounded-full transition-colors">
-            Sbalit na skřítky ▼
+          <button id="dwToggleSheetBtn" class="text-[11px] font-bold text-stone-500 hover:text-stone-800 bg-stone-200/70 px-2.5 py-1 rounded-full transition-colors inline-flex items-center gap-1">
+            <span>Sbalit na skřítky</span>
+            <span data-icon="chevron-down" data-icon-class="w-3.5 h-3.5"></span>
           </button>
         </div>
 
-        <!-- Live Status Banner (Always Visible even when collapsed!) -->
+        <!-- Live Status Banner -->
         <div id="dwStatusCard" class="mb-2.5"></div>
 
         <!-- Collapsible Sheet Body -->
         <div id="dwSheetBody" class="flex flex-col min-h-0 flex-1">
           <!-- Tabs -->
           <div class="bg-stone-200/60 p-1 rounded-2xl flex gap-1 mb-2.5 shrink-0">
-            <button data-dw-tab="stock">Sklad</button>
-            <button data-dw-tab="history">Historie</button>
-            <button data-dw-tab="stats">Statistiky</button>
+            <button data-dw-tab="stock">
+              <span data-icon="package" data-icon-class="w-3.5 h-3.5"></span>
+              <span>Sklad</span>
+            </button>
+            <button data-dw-tab="history">
+              <span data-icon="history" data-icon-class="w-3.5 h-3.5"></span>
+              <span>Historie</span>
+            </button>
+            <button data-dw-tab="stats">
+              <span data-icon="bar-chart" data-icon-class="w-3.5 h-3.5"></span>
+              <span>Statistiky</span>
+            </button>
           </div>
 
           <!-- Scrollable Tab Content -->
@@ -133,26 +142,30 @@
   <section id="shoppingPanel" class="fixed inset-0 z-[25] pointer-events-none hidden flex items-center justify-center px-3 pt-16 pb-24">
     <div class="notepad-scene pointer-events-auto w-full max-w-md h-full max-h-[650px] animate-pop-in">
       <div id="notepadFlipCard" class="notepad-card">
-        <!-- FRONT PAGE: Shopping List (Add Mode & Shop Mode) -->
+        <!-- FRONT PAGE: Shopping List -->
         <div class="notepad-face">
-          <!-- Top Kraft Tape + 3D Magnets Header -->
           <div class="bg-[#f3dfc1] border-b border-amber-900/10 px-4 pt-3 pb-2.5 relative shrink-0">
-            <!-- Cute Decorative Magnets -->
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-2">
                 <span class="magnet-dot bg-gradient-to-br from-rose-400 to-rose-600"></span>
                 <h2 class="font-display font-bold text-stone-800 text-lg leading-none">Nákupní seznam</h2>
               </div>
-              <button id="flipToBackBtn" class="bg-white/85 hover:bg-white text-stone-700 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs border border-amber-900/10 active:scale-95 transition-all flex items-center gap-1">
+              <button id="flipToBackBtn" class="bg-white/85 hover:bg-white text-stone-700 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs border border-amber-900/10 active:scale-95 transition-all flex items-center gap-1.5">
                 <span>Otočit list</span>
-                <span>↻</span>
+                <span data-icon="rotate-cw" data-icon-class="w-3 h-3"></span>
               </button>
             </div>
 
-            <!-- Two-Mode Switcher: Přidávání vs Nakupování -->
+            <!-- Two-Mode Switcher -->
             <div class="bg-amber-950/10 p-1 rounded-2xl flex gap-1">
-              <button data-shop-mode="add">✏️ Přidávání</button>
-              <button data-shop-mode="shop">🛒 Nakupování</button>
+              <button data-shop-mode="add">
+                <span data-icon="pencil" data-icon-class="w-3.5 h-3.5"></span>
+                <span>Přidávání</span>
+              </button>
+              <button data-shop-mode="shop">
+                <span data-icon="shopping-cart" data-icon-class="w-3.5 h-3.5"></span>
+                <span>Nakupování</span>
+              </button>
             </div>
           </div>
 
@@ -164,20 +177,21 @@
               <input id="shopQtyInput" type="text" placeholder="Mn." autocomplete="off"
                 class="w-16 bg-white border border-stone-300/90 rounded-xl px-2 py-2 text-xs font-bold text-stone-700 text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
               <button id="shopUrgentDraftBtn" type="button" title="Spěchá"
-                class="shrink-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-rose-600 text-xs font-bold transition-all">📌</button>
-              <button type="submit"
-                class="shrink-0 bg-stone-900 hover:bg-stone-800 text-amber-50 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition-transform">
-                +
-              </button>
+                class="shrink-0 px-2.5 py-2 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-rose-600 text-xs font-bold transition-all inline-flex items-center justify-center"></button>
+              <button type="submit" aria-label="Přidat položku"
+                class="shrink-0 bg-stone-900 hover:bg-stone-800 text-amber-50 font-bold text-sm px-3 py-2 rounded-xl shadow-sm active:scale-95 transition-transform inline-flex items-center justify-center"
+                data-icon="plus" data-icon-class="w-4 h-4" data-icon-stroke="2.6"></button>
             </form>
-            <!-- Auto-guessed / selectable category pills -->
             <div id="shopCategoryRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
 
           <!-- SHOP MODE Progress Header -->
           <div id="shopProgressWrap" class="hidden px-4 py-2.5 border-b border-stone-200/80 bg-emerald-50/70 shrink-0">
             <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
-              <span>🛒 Režim nakupování • seřazeno podle uliček</span>
+              <span class="inline-flex items-center gap-1.5">
+                <span data-icon="list-checks" data-icon-class="w-3.5 h-3.5"></span>
+                <span>Režim nakupování • podle uliček</span>
+              </span>
               <span id="shopProgressText">0 / 0 v košíku</span>
             </div>
             <div class="w-full h-2 bg-emerald-200/70 rounded-full overflow-hidden">
@@ -188,10 +202,10 @@
           <!-- Scrollable Shopping Items Area -->
           <div id="shopListMount" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3"></div>
 
-          <!-- Sticky Finish Trip Bar (Shop mode when items are checked) -->
+          <!-- Sticky Finish Trip Bar -->
           <div id="shopFinishBar" class="hidden px-3.5 py-2.5 bg-gradient-to-t from-[#fffdf7] via-[#fffdf7] to-transparent border-t border-stone-200/70 shrink-0">
             <button id="openFinishTripBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-              <span>✓</span>
+              <span data-icon="check" data-icon-class="w-4 h-4" data-icon-stroke="2.6"></span>
               <span id="finishBarLabel">Dokončit nákup</span>
             </button>
           </div>
@@ -204,25 +218,25 @@
               <span class="magnet-dot bg-gradient-to-br from-sky-400 to-blue-600"></span>
               <h2 class="font-display font-bold text-stone-800 text-lg leading-none">Rychlé & Historie</h2>
             </div>
-            <button id="flipToFrontBtn" class="bg-stone-800 hover:bg-stone-900 text-amber-50 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs active:scale-95 transition-all flex items-center gap-1">
-              <span>↺</span>
+            <button id="flipToFrontBtn" class="bg-stone-800 hover:bg-stone-900 text-amber-50 font-bold text-[11px] px-3 py-1.5 rounded-full shadow-xs active:scale-95 transition-all flex items-center gap-1.5">
+              <span data-icon="rotate-ccw" data-icon-class="w-3 h-3"></span>
               <span>Zpět na seznam</span>
             </button>
           </div>
 
           <div class="flex-1 overflow-y-auto no-scrollbar px-4 py-3.5 space-y-5">
-            <!-- Frequent Quick-Add Chips -->
             <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2">
-                ⚡ Často kupované (1-klik přidání)
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2 flex items-center gap-1.5">
+                <span class="text-amber-600" data-icon="zap" data-icon-class="w-3.5 h-3.5"></span>
+                <span>Často kupované (1-klik přidání)</span>
               </div>
               <div id="shopFrequentMount" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <!-- Past Shopping Trips -->
             <div>
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2">
-                🧾 Poslední nákupy
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500 mb-2 flex items-center gap-1.5">
+                <span class="text-stone-500" data-icon="receipt" data-icon-class="w-3.5 h-3.5"></span>
+                <span>Poslední nákupy</span>
               </div>
               <div id="shopHistoryMount" class="space-y-2"></div>
             </div>
@@ -233,21 +247,21 @@
   </section>
 
   <!-- ==========================================
-       BOTTOM FLOATING QUICK-NAV BAR (ALWAYS ACCESSIBLE)
+       BOTTOM FLOATING QUICK-NAV BAR
        ========================================== -->
   <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-full max-w-sm px-4 pointer-events-none">
     <div class="pointer-events-auto cozy-glass rounded-full p-1.5 flex items-center justify-between gap-1 shadow-xl">
       <button data-nav-view="kitchen" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-        <span>🏡</span>
+        <span data-icon="home" data-icon-class="w-4 h-4"></span>
         <span>Kuchyň</span>
       </button>
       <button data-nav-view="dishwasher" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all relative">
-        <span>🫧</span>
+        <span data-icon="droplets" data-icon-class="w-4 h-4"></span>
         <span>Myčka</span>
         <span id="navDwDot" class="hidden w-2 h-2 rounded-full bg-sky-500"></span>
       </button>
       <button data-nav-view="fridge" class="nav-pill flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all relative">
-        <span>🛒</span>
+        <span data-icon="shopping-cart" data-icon-class="w-4 h-4"></span>
         <span>Nákup</span>
         <span id="navShopBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
       </button>
@@ -261,10 +275,8 @@
   <!-- 1. Username Modal -->
   <div id="nameModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center px-4">
     <div class="cozy-glass rounded-3xl p-6 w-full max-w-sm animate-pop-in relative">
-      <button id="closeNameModalBtn" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 text-lg font-bold">✕</button>
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-500/30">
-        👨‍🍳
-      </div>
+      <button id="closeNameModalBtn" aria-label="Zavřít" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 p-1" data-icon="x" data-icon-class="w-4 h-4"></button>
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/30" data-icon="chef-hat" data-icon-class="w-8 h-8"></div>
       <h2 class="font-display text-2xl font-bold text-center text-stone-800 mb-1">Vítej v kuchyni!</h2>
       <p class="text-xs text-center text-stone-500 mb-5">Zadej své jméno, ať víme, kdo zapíná myčku a píše na nákupní seznam.</p>
       <input id="usernameInput" type="text" placeholder="Tvoje jméno…"
@@ -288,8 +300,9 @@
 
       <div class="flex gap-2.5">
         <button id="dwCancelStartBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zrušit</button>
-        <button id="dwConfirmStartBtn" class="flex-[2] bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-sky-600/25 active:scale-95 transition-transform">
-          🫧 Spustit myčku
+        <button id="dwConfirmStartBtn" class="flex-[2] bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-sky-600/25 active:scale-95 transition-transform inline-flex items-center justify-center gap-1.5">
+          <span data-icon="play" data-icon-class="w-4 h-4"></span>
+          <span>Spustit myčku</span>
         </button>
       </div>
     </div>
@@ -322,8 +335,9 @@
 
       <div class="flex gap-2.5">
         <button id="dwCancelRestockBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zrušit</button>
-        <button id="dwConfirmRestockBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform">
-          🚂 Přivézt do sila
+        <button id="dwConfirmRestockBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform inline-flex items-center justify-center gap-1.5">
+          <span data-icon="train" data-icon-class="w-4 h-4"></span>
+          <span>Přivézt do sila</span>
         </button>
       </div>
     </div>
@@ -332,7 +346,7 @@
   <!-- 4. Finish Shopping Trip Modal -->
   <div id="shopFinishModal" class="fixed inset-0 bg-stone-950/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#fffcf7] rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-stone-200 animate-pop-in">
-      <div class="text-center text-3xl mb-1">🛍️</div>
+      <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center" data-icon="shopping-bag" data-icon-class="w-6 h-6"></div>
       <h3 class="font-display text-xl font-bold text-stone-800 text-center">Dokončit nákup</h3>
       <p class="text-xs text-stone-500 text-center mb-4">
         Odškrtnutých položek: <b id="finishTripCount">0</b>. Neodškrtnuté zůstanou na seznamu na příště.
@@ -346,8 +360,9 @@
 
       <div class="flex gap-2.5">
         <button id="cancelFinishTripBtn" class="flex-1 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl text-sm">Zpět</button>
-        <button id="confirmFinishTripBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform">
-          ✓ Uložit & Uklidit
+        <button id="confirmFinishTripBtn" class="flex-[2] bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl text-sm shadow-lg shadow-emerald-600/25 active:scale-95 transition-transform inline-flex items-center justify-center gap-1.5">
+          <span data-icon="check" data-icon-class="w-4 h-4" data-icon-stroke="2.6"></span>
+          <span>Uložit & Uklidit</span>
         </button>
       </div>
     </div>
